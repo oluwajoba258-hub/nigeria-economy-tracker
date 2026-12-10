@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigeria Economy Tracker — Live Naira Rate &amp; Key Indicators</title>
+<meta name="description" content="Live naira market rate plus Nigeria's key macro indicators — inflation, GDP growth, reserves, population and more — from World Bank open data.">
+<meta property="og:title" content="Nigeria Economy Tracker">
+<meta property="og:description" content="Live naira rate and key macro indicators for Nigeria: inflation, GDP growth, FX reserves and more.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oluwajoba258-hub.github.io/nigeria-economy-tracker/">
+<meta property="og:image" content="https://oluwajoba258-hub.github.io/nigeria-economy-tracker/og.png">
+<meta property="og:image:width" content="1792">
+<meta property="og:image:height" content="1024">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060d0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300a651'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#060d0a;
+    --panel:#0c1712;
+    --line:rgba(255,255,255,.07);
+    --line-strong:rgba(25,195,125,.3);
+    --text:#e9f4ee;
+    --muted:#93a89c;
+    --green:#1fce83;
+    --green-deep:#00a651;
+    --amber:#f2a94b;
+    --gold:#e9c45c;
+    --teal:#3fc8c0;
+    --red:#ff8080;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 560px at 82% -12%, rgba(0,166,81,.16), transparent 62%),
+      radial-gradient(800px 480px at -12% 34%, rgba(0,166,81,.07), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(6,13,10,.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  header::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:linear-gradient(90deg,#008751 0 33.33%,#ffffff 33.33% 66.66%,#008751 66.66% 100%);
+  }
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:15px 0 14px;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;flex:none;
+    background:linear-gradient(135deg,#00b359,#067a43);
+    display:grid;place-items:center;
+    font-size:19px;font-weight:800;color:#fff;
+    box-shadow:0 4px 18px rgba(0,166,81,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .brand h1{font-size:16.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .brand p{font-size:11.5px;color:var(--muted);margin-top:1px}
+
+  .pill{
+    display:flex;align-items:center;gap:9px;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(31,206,131,.07);
+    border:1px solid rgba(31,206,131,.25);
+    font-size:13.5px;
+  }
+  .pill b{color:var(--green);font-weight:700}
+  .pill .t{font-size:11px;color:var(--muted)}
+  .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;
+    animation:pulse 2.2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(31,206,131,.45)}
+    70%{box-shadow:0 0 0 7px rgba(31,206,131,0)}
+    100%{box-shadow:0 0 0 0 rgba(31,206,131,0)}
+  }
+
+  main{padding:34px 0 70px}
+  .hero h2{
+    font-size:clamp(28px,4.2vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.12;
+  }
+  .hero h2 span{
+    background:linear-gradient(92deg,#6ff0ae,#00a651 70%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{margin-top:12px;font-size:14.5px;line-height:1.65;color:var(--muted);max-width:660px}
+  #status{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--muted);opacity:.85}
+
+  .cards{
+    margin-top:28px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:13px;
+  }
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:17px 18px 13px;
+    position:relative;overflow:hidden;
+    transition:transform .18s ease,border-color .18s ease;
+  }
+  .card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .chip{
+    font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .chip.good{color:#2fe19a;background:rgba(30,190,120,.11);border-color:rgba(30,190,120,.24)}
+  .chip.bad{color:var(--red);background:rgba(255,90,90,.08);border-color:rgba(255,90,90,.2)}
+  .chip.flat{color:var(--muted);background:rgba(255,255,255,.045);border-color:var(--line)}
+  .value{
+    margin-top:9px;font-size:29px;font-weight:750;letter-spacing:-.025em;line-height:1.08;
+    display:flex;align-items:baseline;gap:2px;
+  }
+  .value .unit{font-size:16px;font-weight:600;color:var(--muted);margin-left:1px}
+  .sub{margin-top:5px;font-size:11.5px;color:var(--muted)}
+  .spark{height:40px;margin-top:11px;position:relative}
+  .spark canvas{width:100%!important;height:40px!important}
+
+  .charts{
+    margin-top:14px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+    gap:13px;
+  }
+  .panel{
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:19px 20px 16px;
+  }
+  .panel h3{font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+  .panel .desc{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .canvas-wrap{height:265px;margin-top:14px;position:relative}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:22px 0 34px;
+    font-size:12px;line-height:1.75;color:var(--muted);
+  }
+  footer a{color:#5bd39a;text-decoration:none;border-bottom:1px dotted rgba(91,211,154,.4)}
+  footer a:hover{color:#8df0bd}
+  footer .note{margin-top:6px;opacity:.85}
+
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    main{padding:24px 0 50px}
+    .value{font-size:26px}
+    .canvas-wrap{height:225px}
+    .pill{padding:7px 12px;font-size:12.5px}
+    .topbar{padding:12px 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="logo">₦</div>
+      <div>
+        <h1>Nigeria Economy Tracker</h1>
+        <p>Key macro indicators · refreshed on every visit</p>
+      </div>
+    </div>
+    <div class="pill" id="fxPill" title="Live market rate">
+      <span class="dot"></span>
+      <span>$1 = <b id="fxRate">—</b></span>
+      <span class="t" id="fxTime"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <h2>Nigeria at a <span>glance</span></h2>
+      <p>Inflation, growth, reserves and the naira — pulled from World Bank open data, with a live dollar rate from the foreign-exchange market.</p>
+      <span id="status">Loading data…</span>
+    </section>
+
+    <section class="cards" id="cards"></section>
+
+    <section class="charts">
+      <article class="panel">
+        <h3>Inflation vs GDP growth</h3>
+        <p class="desc">Annual % change · 2010–latest</p>
+        <div class="canvas-wrap"><canvas id="chartInflGdp"></canvas></div>
+      </article>
+      <article class="panel">
+        <h3>Naira per US dollar</h3>
+        <p class="desc" id="fxDesc">Official annual average</p>
+        <div class="canvas-wrap"><canvas id="chartFx"></canvas></div>
+      </article>
+      <article class="panel">
+        <h3>Foreign reserves</h3>
+        <p class="desc">Total reserves, US$ billions</p>
+        <div class="canvas-wrap"><canvas id="chartReserves"></canvas></div>
+      </article>
+      <article class="panel">
+        <h3>Current account balance</h3>
+        <p class="desc">% of GDP · positive = surplus</p>
+        <div class="canvas-wrap"><canvas id="chartCab"></canvas></div>
+      </article>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      Sources: <a href="https://data.worldbank.org/country/nigeria" target="_blank" rel="noopener">World Bank Open Data</a> (CC BY 4.0)
+      · live FX from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>.
+      Annual averages — latest years may be preliminary.
+    </div>
+    <div class="note">
+      Nominal GDP was rebased in 2025, so pre-2024 levels aren't directly comparable. Not financial advice.
+      <span id="wbUpdated"></span>
+    </div>
+  </div>
+</footer>
+
+<script src="snapshot.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  const IDS = {
+    inflation: "FP.CPI.TOTL.ZG",
+    gdpGrowth: "NY.GDP.MKTP.KD.ZG",
+    unemployment: "SL.UEM.TOTL.ZS",
+    officialFx: "PA.NUS.FCRF",
+    reserves: "FI.RES.TOTL.CD",
+    population: "SP.POP.TOTL",
+    gdp: "NY.GDP.MKTP.CD",
+    currentAccount: "BN.CAB.XOKA.GD.ZS",
+  };
+
+  const C = { green:"#1fce83", amber:"#f2a94b", gold:"#e9c45c", teal:"#3fc8c0", mint:"#6fd3a8" };
+
+  let DATA = {};          // key -> array of [year, value]
+  let FX = null;          // { rate, updatedUtc }
+  let WB_UPDATED = "";    // max lastupdated across responses
+  let wbMetaDate = "";
+
+  if (window.SNAPSHOT) {
+    FX = SNAPSHOT.fxLive || null;
+    wbMetaDate = SNAPSHOT.fetchedAt ? new Date(SNAPSHOT.fetchedAt) : null;
+    for (const [k, v] of Object.entries(SNAPSHOT.indicators || {})) {
+      DATA[k] = v.series || [];
+      if (v.lastupdated && v.lastupdated > WB_UPDATED) WB_UPDATED = v.lastupdated;
+    }
+  }
+
+  const charts = [];
+  const sparks = [];
+
+  const nf0 = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
+  const fmt = {
+    pct: (v, d = 1) => v.toFixed(d) + "%",
+    naira: (v, d = 0) => "₦" + Number(v).toLocaleString("en-NG", { maximumFractionDigits: d, minimumFractionDigits: d }),
+    moneyB: (v) => "$" + (v / 1e9).toFixed(1) + "B",
+    pop: (v) => (v / 1e6).toFixed(1) + "M",
+  };
+
+  const latest = (s) => (s && s.length ? s[s.length - 1] : null);
+  const prev = (s) => (s && s.length > 1 ? s[s.length - 2] : null);
+
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  function deltaChip(cur, prevPoint, mode, better) {
+    if (!cur || !prevPoint) return "";
+    const d = mode === "pp" ? cur[1] - prevPoint[1] : ((cur[1] - prevPoint[1]) / Math.abs(prevPoint[1])) * 100;
+    if (Math.abs(d) < 0.05) return '<span class="chip flat">no change</span>';
+    const up = d > 0;
+    let cls = "flat";
+    if (better === "up") cls = up ? "good" : "bad";
+    else if (better === "down") cls = up ? "bad" : "good";
+    const text = mode === "pp" ? Math.abs(d).toFixed(1) + " pp" : Math.abs(d).toFixed(1) + "%";
+    return `<span class="chip ${cls}">${up ? "▲" : "▼"} ${text}</span>`;
+  }
+
+  function cardDefs() {
+    const defs = [];
+    const fxRate = FX && FX.rate ? FX.rate : (latest(DATA.officialFx) ? latest(DATA.officialFx)[1] : null);
+    const offFx = latest(DATA.officialFx);
+    defs.push({
+      label: "Naira / US$",
+      chip: FX ? '<span class="chip good">live</span>' : "",
+      big: fxRate ? fmt.naira(fxRate, 2) : "—",
+      sub: offFx ? `Market rate · official ${offFx[0]} avg ${fmt.naira(offFx[1])}` : "Market rate",
+      spark: "officialFx", color: C.gold,
+    });
+
+    const infl = latest(DATA.inflation);
+    if (infl) defs.push({
+      label: "Inflation", big: fmt.pct(infl[1]),
+      chip: deltaChip(infl, prev(DATA.inflation), "pp", "down"),
+      sub: `Annual CPI · ${infl[0]}`, spark: "inflation", color: C.amber,
+    });
+
+    const gdpG = latest(DATA.gdpGrowth);
+    if (gdpG) defs.push({
+      label: "GDP growth", big: fmt.pct(gdpG[1]),
+      chip: deltaChip(gdpG, prev(DATA.gdpGrowth), "pp", "up"),
+      sub: `Real, year-on-year · ${gdpG[0]}`, spark: "gdpGrowth", color: C.green,
+    });
+
+    const unemp = latest(DATA.unemployment);
+    if (unemp) defs.push({
+      label: "Unemployment", big: fmt.pct(unemp[1]),
+      chip: deltaChip(unemp, prev(DATA.unemployment), "pp", "down"),
+      sub: `ILO modelled · ${unemp[0]}`, spark: "unemployment", color: C.teal,
+    });
+
+    const res = latest(DATA.reserves);
+    if (res) defs.push({
+      label: "FX reserves", big: fmt.moneyB(res[1]),
+      chip: deltaChip(res, prev(DATA.reserves), "pct", "up"),
+      sub: `Total reserves incl. gold · ${res[0]}`, spark: "reserves", color: C.green,
+    });
+
+    const gdp = latest(DATA.gdp);
+    if (gdp) defs.push({
+      label: "GDP (nominal)", big: fmt.moneyB(gdp[1]),
+      chip: '<span class="chip flat">rebased 2025</span>',
+      sub: `Current US$ · ${gdp[0]}`, spark: null, color: C.mint,
+    });
+
+    const pop = latest(DATA.population);
+    if (pop) defs.push({
+      label: "Population", big: fmt.pop(pop[1]),
+      chip: deltaChip(pop, prev(DATA.population), "pct", "none"),
+      sub: `World Bank estimate · ${pop[0]}`, spark: "population", color: C.mint,
+    });
+
+    const cab = latest(DATA.currentAccount);
+    if (cab) defs.push({
+      label: "Current account", big: fmt.pct(cab[1]),
+      chip: deltaChip(cab, prev(DATA.currentAccount), "pp", "none"),
+      sub: `% of GDP · ${cab[0]}`, spark: "currentAccount", color: C.teal,
+    });
+
+    return defs;
+  }
+
+  function renderCards() {
+    const host = document.getElementById("cards");
+    host.innerHTML = cardDefs().map((d, i) => `
+      <article class="card">
+        <div class="card-top">
+          <span class="label">${d.label}</span>
+          ${d.chip || ""}
+        </div>
+        <div class="value">${d.big}</div>
+        <div class="sub">${d.sub}</div>
+        ${d.spark ? `<div class="spark"><canvas id="spark-${i}"></canvas></div>` : ""}
+      </article>
+    `).join("");
+
+    if (typeof Chart === "undefined") return;
+    sparks.forEach((c) => c.destroy());
+    sparks.length = 0;
+    cardDefs().forEach((d, i) => {
+      if (!d.spark || !DATA[d.spark] || DATA[d.spark].length < 2) return;
+      const el = document.getElementById("spark-" + i);
+      if (!el) return;
+      const series = DATA[d.spark];
+      sparks.push(new Chart(el, {
+        type: "line",
+        data: {
+          labels: series.map((p) => p[0]),
+          datasets: [{
+            data: series.map((p) => p[1]),
+            borderColor: d.color,
+            borderWidth: 1.7,
+            pointRadius: 0,
+            tension: 0.35,
+            fill: true,
+            backgroundColor: (ctx) => {
+              const area = ctx.chart.chartArea;
+              if (!area) return "transparent";
+              const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+              g.addColorStop(0, hexA(d.color, 0.32));
+              g.addColorStop(1, hexA(d.color, 0));
+              return g;
+            },
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          scales: { x: { display: false }, y: { display: false } },
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          events: [],
+        },
+      }));
+    });
+  }
+
+  function alignYears(seriesList) {
+    const years = new Set();
+    seriesList.forEach((s) => s.forEach((p) => years.add(p[0])));
+    const labels = [...years].sort((a, b) => a - b);
+    const cols = seriesList.map((s) => {
+      const m = new Map(s);
+      return labels.map((y) => (m.has(y) ? m.get(y) : null));
+    });
+    return { labels, cols };
+  }
+
+  function renderCharts() {
+    if (typeof Chart === "undefined") return;
+    charts.forEach((c) => c.destroy());
+    charts.length = 0;
+
+    Chart.defaults.font.family = '"Inter", system-ui, sans-serif';
+    Chart.defaults.color = "#93a89c";
+    Chart.defaults.font.size = 11;
+
+    const base = {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "bottom", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, padding: 16 } },
+        tooltip: {
+          backgroundColor: "#0b1a12", borderColor: "rgba(255,255,255,.1)", borderWidth: 1,
+          titleColor: "#e9f4ee", bodyColor: "#93a89c", padding: 10, cornerRadius: 9,
+          boxPadding: 4,
+        },
+      },
+    };
+    const grid = (extra = {}) => ({ color: "rgba(255,255,255,.05)", tickColor: "rgba(255,255,255,.05)", ...extra });
+
+    if (DATA.inflation && DATA.gdpGrowth) {
+      const { labels, cols } = alignYears([DATA.inflation, DATA.gdpGrowth]);
+      charts.push(new Chart(document.getElementById("chartInflGdp"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Inflation", data: cols[0], borderColor: C.amber, borderWidth: 2.2,
+              pointRadius: 2.5, pointBackgroundColor: C.amber, tension: 0.35, yAxisID: "y",
+              fill: true,
+              backgroundColor: (ctx) => {
+                const a = ctx.chart.chartArea;
+                if (!a) return "transparent";
+                const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+                g.addColorStop(0, hexA(C.amber, 0.16)); g.addColorStop(1, hexA(C.amber, 0));
+                return g;
+              },
+            },
+            {
+              label: "GDP growth", data: cols[1], borderColor: C.green, borderWidth: 2.2,
+              pointRadius: 2.5, pointBackgroundColor: C.green, tension: 0.35, yAxisID: "y2",
+            },
+          ],
+        },
+        options: {
+          ...base,
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            y: { grid, position: "left", ticks: { callback: (v) => v + "%" } },
+            y2: { position: "right", bounds: "data", grid: { drawOnChartArea: false }, ticks: { callback: (v) => Math.round(v) + "%" } },
+          },
+          plugins: {
+            ...base.plugins,
+            tooltip: {
+              ...base.plugins.tooltip,
+              callbacks: { label: (c) => `${c.dataset.label}: ${Number(c.parsed.y).toFixed(1)}%` },
+            },
+          },
+        },
+      }));
+    }
+
+    if (DATA.officialFx) {
+      const s = DATA.officialFx;
+      charts.push(new Chart(document.getElementById("chartFx"), {
+        type: "line",
+        data: {
+          labels: s.map((p) => p[0]),
+          datasets: [{
+            label: "₦ per US$", data: s.map((p) => p[1]),
+            borderColor: C.gold, borderWidth: 2.2, pointRadius: 2.5,
+            pointBackgroundColor: C.gold, tension: 0.35, fill: true,
+            backgroundColor: (ctx) => {
+              const a = ctx.chart.chartArea;
+              if (!a) return "transparent";
+              const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+              g.addColorStop(0, hexA(C.gold, 0.16)); g.addColorStop(1, hexA(C.gold, 0));
+              return g;
+            },
+          }],
+        },
+        options: {
+          ...base,
+          plugins: { ...base.plugins, legend: { display: false },
+            tooltip: { ...base.plugins.tooltip, callbacks: { label: (c) => `₦${nf0.format(Math.round(c.parsed.y))} per $1` } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            y: { grid, bounds: "data", ticks: { callback: (v) => "₦" + nf0.format(Math.round(v)) } },
+          },
+        },
+      }));
+    }
+
+    if (DATA.reserves) {
+      const s = DATA.reserves;
+      charts.push(new Chart(document.getElementById("chartReserves"), {
+        type: "bar",
+        data: {
+          labels: s.map((p) => p[0]),
+          datasets: [{
+            label: "US$ bn", data: s.map((p) => +(p[1] / 1e9).toFixed(1)),
+            backgroundColor: (ctx) => {
+              const a = ctx.chart.chartArea;
+              if (!a) return hexA(C.green, 0.55);
+              const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+              g.addColorStop(0, hexA(C.green, 0.85)); g.addColorStop(1, hexA(C.green, 0.25));
+              return g;
+            },
+            borderRadius: 5, borderSkipped: false, maxBarThickness: 26,
+          }],
+        },
+        options: {
+          ...base,
+          plugins: { ...base.plugins, legend: { display: false },
+            tooltip: { ...base.plugins.tooltip, callbacks: { label: (c) => `$${c.parsed.y.toFixed(1)}B` } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            y: { grid, ticks: { callback: (v) => "$" + v + "B" } },
+          },
+        },
+      }));
+    }
+
+    if (DATA.currentAccount) {
+      const s = DATA.currentAccount;
+      charts.push(new Chart(document.getElementById("chartCab"), {
+        type: "line",
+        data: {
+          labels: s.map((p) => p[0]),
+          datasets: [{
+            label: "% of GDP", data: s.map((p) => p[1]),
+            borderColor: C.teal, borderWidth: 2.2, pointRadius: 2.5,
+            pointBackgroundColor: C.teal, tension: 0.35, fill: true,
+            backgroundColor: (ctx) => {
+              const a = ctx.chart.chartArea;
+              if (!a) return "transparent";
+              const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+              g.addColorStop(0, hexA(C.teal, 0.2)); g.addColorStop(1, hexA(C.teal, 0));
+              return g;
+            },
+          }],
+        },
+        options: {
+          ...base,
+          plugins: { ...base.plugins, legend: { display: false },
+            tooltip: { ...base.plugins.tooltip, callbacks: { label: (c) => `${c.parsed.y.toFixed(1)}% of GDP` } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            y: { grid: { color: (ctx) => ctx.tick && ctx.tick.value === 0 ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.05)" },
+                 ticks: { callback: (v) => v + "%" } },
+          },
+        },
+      }));
+    }
+  }
+
+  function renderPill() {
+    const rateEl = document.getElementById("fxRate");
+    const timeEl = document.getElementById("fxTime");
+    if (FX && FX.rate) {
+      rateEl.textContent = fmt.naira(FX.rate, 2);
+      const d = FX.updatedUtc ? new Date(FX.updatedUtc.replace(/:(\d\d) \+0000$/, ":$1Z")) : null;
+      timeEl.textContent = d && !isNaN(d) ? "as of " + d.toLocaleDateString("en-NG", { day: "numeric", month: "short" }) : "";
+      document.getElementById("fxDesc").textContent =
+        "Official annual average · market ₦" + FX.rate.toLocaleString("en-NG", { maximumFractionDigits: 0 }) + " live";
+    } else {
+      rateEl.textContent = latest(DATA.officialFx) ? fmt.naira(latest(DATA.officialFx)[1]) : "—";
+      timeEl.textContent = "";
+      document.getElementById("fxDesc").textContent = "Official annual average";
+    }
+  }
+
+  function renderWbMeta() {
+    const el = document.getElementById("wbUpdated");
+    if (WB_UPDATED) {
+      const d = new Date(WB_UPDATED);
+      const nice = isNaN(d) ? WB_UPDATED
+        : d.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+      el.textContent = " World Bank data updated " + nice + ".";
+    } else if (wbMetaDate) {
+      el.textContent = " Snapshot from " + wbMetaDate.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) + ".";
+    }
+  }
+
+  function renderAll() {
+    renderCards();
+    renderCharts();
+    renderPill();
+    renderWbMeta();
+  }
+
+  function setStatus(text) {
+    document.getElementById("status").textContent = text;
+  }
+
+  async function fetchWB(id) {
+    const url = `https://api.worldbank.org/v2/country/NGA/indicator/${id}?format=json&per_page=100&date=2010:2026`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const [meta, rows] = await res.json();
+    return {
+      series: (rows || []).filter((r) => r.value !== null)
+        .map((r) => [Number(r.date), r.value])
+        .sort((a, b) => a[0] - b[0]),
+      lastupdated: meta && meta.lastupdated ? String(meta.lastupdated).slice(0, 10) : "",
+    };
+  }
+
+  async function refreshLive() {
+    setStatus("Refreshing live data…");
+    const keys = Object.keys(IDS);
+    const results = await Promise.allSettled(keys.map((k) => fetchWB(IDS[k])));
+    let ok = 0;
+    results.forEach((r, i) => {
+      if (r.status === "fulfilled" && r.value.series.length) {
+        DATA[keys[i]] = r.value.series;
+        ok++;
+        if (r.value.lastupdated && r.value.lastupdated > WB_UPDATED) WB_UPDATED = r.value.lastupdated;
+      }
+    });
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+      const j = await res.json();
+      if (j.result === "success" && j.rates && j.rates.NGN) {
+        FX = { rate: j.rates.NGN, updatedUtc: j.time_last_update_utc };
+      }
+    } catch (_) { /* keep snapshot FX */ }
+
+    renderAll();
+    setStatus(
+      ok === keys.length
+        ? "Live data refreshed just now."
+        : "Live refresh incomplete — showing the latest saved snapshot where needed."
+    );
+  }
+
+  renderAll();
+  const hadSnapshot = !!window.SNAPSHOT;
+  if (!hadSnapshot) setStatus("Fetching live data…");
+  refreshLive().catch(() => {
+    setStatus("Couldn't reach the data services — showing saved snapshot. Check your connection and reload.");
+  });
+})();
+</script>
+</body>
+</html>
